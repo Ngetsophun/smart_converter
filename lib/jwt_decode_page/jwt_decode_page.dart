@@ -111,6 +111,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:smart_converter/utils/text_style.dart';
 
 import '../home_page/widget/resizable_split_view.dart';
 import '../widget/custom_app_bar_widget.dart';
@@ -243,12 +244,7 @@ class _JwtDecoderPageState extends State<JwtDecoderPage> {
               child: SingleChildScrollView(
                 child: SelectableText(
                   value.isEmpty ? "{}" : value,
-                  style: const TextStyle(
-                    color: Colors.greenAccent,
-                    fontSize: 12.5,
-                    height: 1.4,
-                    fontFamily: 'monospace',
-                  ),
+                  style: AppTextStyle().value14(color: Colors.greenAccent),
                 ),
               ),
             ),
@@ -322,10 +318,10 @@ class _JwtDecoderPageState extends State<JwtDecoderPage> {
                               expands: true,
                               style: const TextStyle(color: Colors.white),
                               
-                              decoration: const InputDecoration(
+                              decoration:  InputDecoration(
                                 border: InputBorder.none,
                                 hintText: "Paste JWT token here...",
-                                hintStyle: TextStyle(color: Colors.white38),
+                                      hintStyle: AppTextStyle().value14(color: Colors.white54),
                                 contentPadding: EdgeInsets.all(10)
                               ),
                             ),

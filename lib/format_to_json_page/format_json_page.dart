@@ -1,6 +1,10 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:smart_converter/utils/text_style.dart';
+
+import '../home_page/widget/resizable_split_view.dart';
+import '../widget/custom_app_bar_widget.dart';
 
 class FormatJsonPage extends StatefulWidget {
   const FormatJsonPage({super.key});
@@ -17,7 +21,6 @@ class _FormatJsonPageState extends State<FormatJsonPage> {
   String error = "";
   String searchText = "";
 
-  // ================= AUTO FORMAT ON PASTE / TYPE =================
   void autoFormat(String input) {
     if (input.trim().isEmpty) {
       setState(() {
@@ -31,15 +34,14 @@ class _FormatJsonPageState extends State<FormatJsonPage> {
       final decoded = jsonDecode(input);
       const encoder = JsonEncoder.withIndent("  ");
       formattedJson = encoder.convert(decoded);
-
-      setState(() {
-        error = "";
-      });
+      error = "";                    // Clear error on success
     } catch (e) {
-      setState(() {
-        error = "Invalid JSON format";
-      });
+      // On invalid JSON: still show original input
+      formattedJson = input;
+      error = "Invalid JSON format"; // Keep error message
     }
+
+    setState(() {});
   }
 
   void copyToClipboard() {
@@ -60,11 +62,15 @@ class _FormatJsonPageState extends State<FormatJsonPage> {
       _searchController.clear();
     });
   }
-
-  // ================= VS CODE STYLE + SEARCH HIGHLIGHT =================
+// ================= VS CODE STYLE JSON HIGHLIGHTING =================
   TextSpan buildJson(String json) {
+    // More accurate regex for JSON syntax
     final regex = RegExp(
-      r'("(?:\\.|[^"\\])*")|\\b(true|false|null)\\b|\\b-?\\d+(?:\\.\\d+)?\\b',
+      r'("(?:(?:\\.|[^"\\])*)")|' + // strings (keys and values)
+          r'\b(true|false|null)\b|' +   // booleans & null
+          r'\b-?\d+(?:\.\d+)?\b|' +     // numbers
+          r'[:,{}[\]]',                 // punctuation
+      multiLine: true,
     );
 
     final spans = <TextSpan>[];
@@ -75,36 +81,48 @@ class _FormatJsonPageState extends State<FormatJsonPage> {
         spans.add(
           TextSpan(
             text: json.substring(lastIndex, match.start),
-            style: const TextStyle(color: Color(0xFFD4D4D4)),
+            style: AppTextStyle().value14(color: const Color(0xFFD4D4D4)),
           ),
         );
       }
 
       final text = match.group(0)!;
-
-      Color color;
+      Color color = const Color(0xFFD4D4D4); // default
 
       if (text.startsWith('"')) {
-        color = const Color(0xFFCE9178); // string
-      } else if (text == "true" || text == "false") {
-        color = const Color(0xFF569CD6);
-      } else if (text == "null") {
-        color = const Color(0xFF808080);
-      } else {
-        color = const Color(0xFFB5CEA8);
+        // Check if it's a key (followed by :)
+        final isKey = match.end < json.length &&
+            json[match.end].trim() == ':';
+
+        color = isKey
+            ? const Color(0xFF9CDCFE)     // Light blue - Keys (like VS Code)
+            : const Color(0xFFCE9178);     // Orange - String values
+      }
+      else if (text == "true" || text == "false") {
+        color = const Color(0xFF569CD6);   // Blue
+      }
+      else if (text == "null") {
+        color = const Color(0xFF9B9B9B);   // Gray
+      }
+      else if (RegExp(r'^-?\d').hasMatch(text)) {
+        color = const Color(0xFFB5CEA8);   // Green
+      }
+      else if (",:{}[]".contains(text)) {
+        color = const Color(0xFFD4D4D4);   // Light gray for punctuation
       }
 
-      // SEARCH HIGHLIGHT
+      // Search highlight
       final isMatch = searchText.isNotEmpty &&
           text.toLowerCase().contains(searchText.toLowerCase());
 
       spans.add(
         TextSpan(
           text: text,
-          style: TextStyle(
+          style: AppTextStyle().value14(
             color: color,
-            backgroundColor:
-            isMatch ? Colors.yellow.withOpacity(0.3) : null,
+            backgroundColor: isMatch
+                ? Colors.greenAccent.withOpacity(0.3)
+                : null,
           ),
         ),
       );
@@ -112,11 +130,12 @@ class _FormatJsonPageState extends State<FormatJsonPage> {
       lastIndex = match.end;
     }
 
+    // Remaining text
     if (lastIndex < json.length) {
       spans.add(
         TextSpan(
           text: json.substring(lastIndex),
-          style: const TextStyle(color: Color(0xFFD4D4D4)),
+          style: AppTextStyle().value14(color: const Color(0xFFD4D4D4)),
         ),
       );
     }
@@ -124,110 +143,286 @@ class _FormatJsonPageState extends State<FormatJsonPage> {
     return TextSpan(children: spans);
   }
 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: const Color(0xFF0B1220),
+      appBar: CustomAppBarWidget(
+        title: "JSON Formatter",
 
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF252526),
-        title: const Text("JSON Formatter"),
-        actions: [
-          IconButton(onPressed: clearAll, icon: const Icon(Icons.clear)),
-          IconButton(onPressed: copyToClipboard, icon: const Icon(Icons.copy)),
-        ],
       ),
 
       body: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            // ================= SEARCH BAR =================
-            TextField(
-              controller: _searchController,
-              onChanged: (value) {
-                setState(() {
-                  searchText = value;
-                });
-              },
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: "Search in JSON...",
-                hintStyle: const TextStyle(color: Colors.white38),
-                filled: true,
-                fillColor: const Color(0xFF252526),
-                prefixIcon: const Icon(Icons.search, color: Colors.white38),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            // ================= INPUT (AUTO FORMAT) =================
-            Expanded(
-              flex: 2,
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF252526),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: TextField(
-                  controller: _controller,
-                  maxLines: null,
-                  expands: true,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontFamily: "monospace",
-                  ),
-                  onChanged: (value) {
-                    autoFormat(value); // 🔥 AUTO FORMAT HERE
-                  },
-                  decoration: const InputDecoration(
-                    hintText: "Paste JSON here...",
-                    hintStyle: TextStyle(color: Colors.white38),
-                    border: InputBorder.none,
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 10),
-
-            if (error.isNotEmpty)
-              Text(error, style: const TextStyle(color: Colors.red)),
-
-            const SizedBox(height: 10),
-
-            // ================= OUTPUT =================
-            Expanded(
-              flex: 3,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E1E),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white10),
-                ),
-                child: SingleChildScrollView(
-                  child: formattedJson.isEmpty
-                      ? const Text(
-                    "Formatted JSON will appear here...",
-                    style: TextStyle(color: Colors.white38),
-                  )
-                      : RichText(
-                    text: buildJson(formattedJson),
-                  ),
-                ),
-              ),
-            ),
-          ],
+        padding: const EdgeInsets.all(20),
+        child: ResizableSplitView(
+          left: _buildInputPanel(),
+          right: _buildOutputPanel(),
         ),
       ),
     );
   }
+  Widget _buildInputPanel() {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xFF111827),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(10),
+          bottomLeft: Radius.circular(10),
+        ),
+      ),
+      child: Column(
+        children: [
+          Container(
+            height: 50,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+            ),
+            alignment: Alignment.centerLeft,
+            child: Row(
+              children: [
+                const Text(
+                  "JSON Input",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Spacer(),
+                IconButton(
+                  onPressed: clearAll,
+                  icon: const Icon(
+                    Icons.clear,
+                    color: Colors.white70,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const Divider(height: 1),
+
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: TextField(
+                controller: _controller,
+                expands: true,
+                maxLines: null,
+                style: AppTextStyle().value14(color: Colors.white),
+                onChanged: autoFormat,
+                decoration:  InputDecoration(
+                  border: InputBorder.none,
+                  hintText: 'Paste JSON here...',
+                  hintStyle: AppTextStyle().value14(color: Colors.white54),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }Widget _buildOutputPanel() {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xFF111827),
+        borderRadius: BorderRadius.only(
+          topRight: Radius.circular(10),
+          bottomRight: Radius.circular(10),
+        ),
+      ),
+      child: Column(
+        children: [
+          Container(
+            height: 50,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                const Text(
+                  "Formatted JSON",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Spacer(),
+
+                SizedBox(
+                  width: 250,
+                  height: 36,
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (value) {
+                      setState(() {
+                        searchText = value;
+                      });
+                    },
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    decoration: InputDecoration(
+                      hintText: "Search...",
+                      hintStyle: const TextStyle(color: Colors.white38),
+                      prefixIcon: const Icon(Icons.search, size: 18),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 10),
+
+                IconButton(
+                  onPressed: copyToClipboard,
+                  icon: const Icon(Icons.copy, color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+
+          const Divider(height: 1),
+
+          if (error.isNotEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              color: Colors.red.withOpacity(.15),
+              child: Text(
+                error,
+                style: const TextStyle(color: Colors.redAccent),
+              ),
+            ),
+
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: SingleChildScrollView(
+                child: formattedJson.isEmpty
+                    ? Text(
+                  "Formatted JSON will appear here...",
+                  style: AppTextStyle().value14(color: Colors.white54),
+                )
+                    : SelectableText.rich(
+                  buildJson(formattedJson),
+                  style: AppTextStyle().value14(color: Colors.white),
+                  selectionControls: materialTextSelectionControls, // Better selection UX
+                  onSelectionChanged: (selection, cause) {
+                    // Optional: You can add custom behavior here later
+                  },
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Widget _buildOutputPanel() {
+  //   return Container(
+  //     decoration: const BoxDecoration(
+  //       color: Color(0xFF111827),
+  //       borderRadius: BorderRadius.only(
+  //         topRight: Radius.circular(10),
+  //         bottomRight: Radius.circular(10),
+  //       ),
+  //     ),
+  //     child: Column(
+  //       children: [
+  //         Container(
+  //           height: 50,
+  //           padding: const EdgeInsets.symmetric(
+  //             horizontal: 16,
+  //           ),
+  //           child: Row(
+  //             children: [
+  //               const Text(
+  //                 "Formatted JSON",
+  //                 style: TextStyle(
+  //                   color: Colors.white,
+  //                   fontWeight: FontWeight.bold,
+  //                 ),
+  //               ),
+  //               const Spacer(),
+  //
+  //               SizedBox(
+  //                 width: 250,
+  //                 height: 36,
+  //                 child: TextField(
+  //                   controller: _searchController,
+  //                   onChanged: (value) {
+  //                     setState(() {
+  //                       searchText = value;
+  //                     });
+  //                   },
+  //                   style: const TextStyle(
+  //                     color: Colors.white,
+  //                     fontSize: 13,
+  //                   ),
+  //                   decoration: InputDecoration(
+  //                     hintText: "Search...",
+  //                     hintStyle: const TextStyle(
+  //                       color: Colors.white38,
+  //                     ),
+  //                     prefixIcon: const Icon(
+  //                       Icons.search,
+  //                       size: 18,
+  //                     ),
+  //                     border: OutlineInputBorder(
+  //                       borderRadius:
+  //                       BorderRadius.circular(8),
+  //                     ),
+  //                     contentPadding:
+  //                     EdgeInsets.zero,
+  //                   ),
+  //                 ),
+  //               ),
+  //
+  //               const SizedBox(width: 10),
+  //
+  //               IconButton(
+  //                 onPressed: copyToClipboard,
+  //                 icon: const Icon(
+  //                   Icons.copy,
+  //                   color: Colors.white70,
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //
+  //         const Divider(height: 1),
+  //
+  //         if (error.isNotEmpty)
+  //           Container(
+  //             width: double.infinity,
+  //             padding: const EdgeInsets.all(12),
+  //             color: Colors.red.withOpacity(.15),
+  //             child: Text(
+  //               error,
+  //               style: const TextStyle(
+  //                 color: Colors.redAccent,
+  //               ),
+  //             ),
+  //           ),
+  //
+  //         Expanded(
+  //           child: Padding(
+  //             padding: const EdgeInsets.all(12),
+  //             child: SingleChildScrollView(
+  //               child: formattedJson.isEmpty
+  //                   ?  Text(
+  //                 "Formatted JSON will appear here...",
+  //                 style: AppTextStyle().value14(color: Colors.white54),
+  //               )
+  //                   : RichText(
+  //                 text: buildJson(
+  //                   formattedJson,
+  //                 ),
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 }

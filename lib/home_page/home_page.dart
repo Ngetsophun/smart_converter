@@ -44,9 +44,9 @@ class _HomePageState extends State<HomePage> {
 
       case ToolTab.urlEncode:
         return const UrlEncodePage();
-
-      case ToolTab.urlDecode:
-        return const UrlDecodePage();
+      //
+      // case ToolTab.urlDecode:
+      //   return const UrlDecodePage();
 
       case ToolTab.jwtDecoder:
         return const JwtDecoderPage();

@@ -8,7 +8,7 @@ enum ToolTab {
   imageToBase64,
 
   urlEncode,
-  urlDecode,
+
 
   jwtDecoder,
   uuidGenerator,
@@ -34,10 +34,7 @@ extension ToolTabExtension on ToolTab {
         return "Img → B64";
 
       case ToolTab.urlEncode:
-        return "Encode";
-
-      case ToolTab.urlDecode:
-        return "Decode";
+        return "Encode / Decode";
 
       case ToolTab.jwtDecoder:
         return "JWT";
@@ -76,8 +73,8 @@ extension ToolTabExtension on ToolTab {
       case ToolTab.urlEncode:
         return Icons.link;
 
-      case ToolTab.urlDecode:
-        return Icons.link_off;
+      // case ToolTab.urlDecode:
+      //   return Icons.link_off;
 
       case ToolTab.jwtDecoder:
         return Icons.key;

@@ -1,67 +1,8 @@
-// import 'package:flutter/material.dart';
-//
-// class SqlFormatterPage extends StatefulWidget {
-//   const SqlFormatterPage({super.key});
-//
-//   @override
-//   State<SqlFormatterPage> createState() =>
-//       _SqlFormatterPageState();
-// }
-//
-// class _SqlFormatterPageState
-//     extends State<SqlFormatterPage> {
-//   final controller = TextEditingController();
-//
-//   String result = "";
-//
-//   void formatSql() {
-//     result = controller.text
-//         .replaceAll("SELECT", "\nSELECT")
-//         .replaceAll("FROM", "\nFROM")
-//         .replaceAll("WHERE", "\nWHERE")
-//         .replaceAll("INNER JOIN", "\nINNER JOIN")
-//         .replaceAll("LEFT JOIN", "\nLEFT JOIN")
-//         .replaceAll("GROUP BY", "\nGROUP BY")
-//         .replaceAll("ORDER BY", "\nORDER BY");
-//
-//     setState(() {});
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Padding(
-//       padding: const EdgeInsets.all(16),
-//       child: Column(
-//         children: [
-//           Expanded(
-//             child: TextField(
-//               controller: controller,
-//               expands: true,
-//               maxLines: null,
-//               decoration: const InputDecoration(
-//                 labelText: "SQL",
-//               ),
-//             ),
-//           ),
-//           const SizedBox(height: 10),
-//           ElevatedButton(
-//             onPressed: formatSql,
-//             child: const Text("Format"),
-//           ),
-//           const SizedBox(height: 10),
-//           Expanded(
-//             child: SingleChildScrollView(
-//               child: SelectableText(result),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
+
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:smart_converter/utils/text_style.dart';
 
 import '../home_page/widget/resizable_split_view.dart';
 import '../widget/custom_app_bar_widget.dart';
@@ -194,29 +135,6 @@ class _SqlFormatterPageState extends State<SqlFormatterPage> {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            /// ACTION BAR
-            Row(
-              children: [
-                ElevatedButton(
-                  onPressed: formatSql,
-                  child: const Text("Format SQL"),
-                ),
-                const SizedBox(width: 10),
-                OutlinedButton(
-                  onPressed: clearAll,
-                  child: const Text("Clear"),
-                ),
-                const SizedBox(width: 10),
-                ElevatedButton.icon(
-                  onPressed: copyResult,
-                  icon: const Icon(Icons.copy),
-                  label: const Text("Copy"),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 20),
-
             /// SPLIT VIEW
             Expanded(
               child: ResizableSplitView(
@@ -235,7 +153,7 @@ class _SqlFormatterPageState extends State<SqlFormatterPage> {
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFF111827),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.only(topLeft: Radius.circular(10),bottomLeft: Radius.circular(10)),
       ),
       child: Column(
         children: [
@@ -260,12 +178,17 @@ class _SqlFormatterPageState extends State<SqlFormatterPage> {
                 controller: controller,
                 maxLines: null,
                 expands: true,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
+                style: AppTextStyle().value14(color: Colors.white),
+                decoration:  InputDecoration(
                   border: InputBorder.none,
                   hintText: "Paste SQL here...",
-                  hintStyle: TextStyle(color: Colors.white38),
+                  hintStyle: AppTextStyle().value14(color: Colors.white),
+
                 ),
+                onChanged: (v){
+                  formatSql();
+                },
+
               ),
             ),
           ),
@@ -279,7 +202,7 @@ class _SqlFormatterPageState extends State<SqlFormatterPage> {
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFF111827),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.only(bottomRight: Radius.circular(10),topRight: Radius.circular(10)),
       ),
       child: Column(
         children: [
@@ -313,21 +236,18 @@ class _SqlFormatterPageState extends State<SqlFormatterPage> {
 
           Expanded(
             child: result.isEmpty
-                ? const Center(
-              child: Text(
-                "Click Format to see result",
-                style: TextStyle(color: Colors.white54),
-              ),
-            )
+                ?  Padding(
+              padding: const EdgeInsets.all(12),
+                  child: Text(
+                    "Click Format to see result",
+                    style: AppTextStyle().value14(color: Colors.greenAccent),
+                  ),
+                )
                 : SingleChildScrollView(
               padding: const EdgeInsets.all(12),
               child: SelectableText(
                 result,
-                style: const TextStyle(
-                  color: Colors.greenAccent,
-                  fontFamily: 'monospace',
-                  fontSize: 13,
-                ),
+                style: AppTextStyle().value14(color: Colors.greenAccent),
               ),
             ),
           ),

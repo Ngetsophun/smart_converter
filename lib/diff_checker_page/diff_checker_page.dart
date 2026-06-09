@@ -1165,6 +1165,7 @@
 // }
 
 import 'package:flutter/material.dart';
+import 'package:smart_converter/utils/text_style.dart';
 import '../home_page/widget/resizable_split_view.dart';
 import '../widget/custom_app_bar_widget.dart';
 
@@ -1264,7 +1265,7 @@ class _DiffCheckerPageState extends State<DiffCheckerPage> {
         ),
         child: Text(
           oldLine,
-          style: const TextStyle(color: Colors.white70),
+          style: AppTextStyle().value14(color: Colors.white70),
         ),
       );
     }
@@ -1284,10 +1285,7 @@ class _DiffCheckerPageState extends State<DiffCheckerPage> {
               ),
               child: Text(
                 oldLine.isEmpty ? "—" : oldLine,
-                style: const TextStyle(
-                  color: Colors.redAccent,
-                  fontFamily: 'monospace',
-                ),
+                style:  AppTextStyle().value14(color: Colors.redAccent,),
               ),
             ),
           ),
@@ -1305,10 +1303,8 @@ class _DiffCheckerPageState extends State<DiffCheckerPage> {
               ),
               child: Text(
                 newLine.isEmpty ? "—" : newLine,
-                style: const TextStyle(
-                  color: Colors.greenAccent,
-                  fontFamily: 'monospace',
-                ),
+                style:  AppTextStyle().value14(color: Colors.greenAccent,),
+
               ),
             ),
           ),
@@ -1365,11 +1361,11 @@ class _DiffCheckerPageState extends State<DiffCheckerPage> {
             /// ACTION BAR
             Row(
               children: [
-                ElevatedButton(
-                  onPressed: compare,
-                  child: const Text("Compare"),
-                ),
-                const SizedBox(width: 10),
+                // ElevatedButton(
+                //   onPressed: compare,
+                //   child: const Text("Compare"),
+                // ),
+                // const SizedBox(width: 10),
                 ElevatedButton(
                   onPressed: () {
                     setState(() {
@@ -1408,6 +1404,7 @@ class _DiffCheckerPageState extends State<DiffCheckerPage> {
                     },
                     activeColor: Colors.greenAccent,
                   ),
+                  SizedBox(width: 10,),
                   const Text(
                     "Ignore whitespace",
                     style: TextStyle(color: Colors.white70),
@@ -1418,23 +1415,23 @@ class _DiffCheckerPageState extends State<DiffCheckerPage> {
 
             const SizedBox(height: 10),
 
-            /// SEARCH
-            TextField(
-              controller: searchController,
-              onChanged: (_) => setState(() {}),
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: "Search differences...",
-                hintStyle: const TextStyle(color: Colors.white38),
-                filled: true,
-                fillColor: const Color(0xFF111827),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 10),
+            // /// SEARCH
+            // TextField(
+            //   controller: searchController,
+            //   onChanged: (_) => setState(() {}),
+            //   style: const TextStyle(color: Colors.white),
+            //   decoration: InputDecoration(
+            //     hintText: "Search differences...",
+            //     hintStyle: const TextStyle(color: Colors.white38),
+            //     filled: true,
+            //     fillColor: const Color(0xFF111827),
+            //     border: OutlineInputBorder(
+            //       borderRadius: BorderRadius.circular(10),
+            //     ),
+            //   ),
+            // ),
+            //
+            // const SizedBox(height: 10),
 
             _statsBar(),
 
@@ -1454,46 +1451,53 @@ class _DiffCheckerPageState extends State<DiffCheckerPage> {
   Widget _inputPanel() {
     return Container(
       color: const Color(0xFF111827),
-      child: Column(
-        children: [
-          const Text("INPUT A", style: TextStyle(color: Colors.white)),
-          Expanded(
-            child: TextField(
-              controller: oldController,
-              maxLines: null,
-              expands: true,
-              onChanged: (_) => compare(),
-              style: const TextStyle(color: Colors.white,fontSize: 13),
-              decoration: const InputDecoration(
-                border: InputBorder.none,
+      child: Padding(
+        padding: const EdgeInsets.all(10.0),
+        child: Column(
+          children: [
+            const Text("INPUT A", style: TextStyle(color: Colors.white)),
+            Expanded(
+              child: TextField(
+                controller: oldController,
+                maxLines: null,
+                expands: true,
+                onChanged: (_) => compare(),
+                style: AppTextStyle().value14(color: Colors.white),
+                decoration:  InputDecoration(
+                  border: InputBorder.none,
+                  hintText: "Input A",
+                  hintStyle: AppTextStyle().value14(color: Colors.white54)
+                ),
               ),
             ),
-          ),
-          const Divider(color: Colors.white10),
-          const Text("INPUT B", style: TextStyle(color: Colors.white)),
-          Expanded(
-            child: TextField(
-              controller: newController,
-              maxLines: null,
-              expands: true,
-              onChanged: (_) => compare(),
-              style: const TextStyle(color: Colors.white,fontSize: 13),
-              decoration: const InputDecoration(
-                border: InputBorder.none,
+            const Divider(color: Colors.white10),
+            const Text("INPUT B", style: TextStyle(color: Colors.white)),
+            Expanded(
+              child: TextField(
+                controller: newController,
+                maxLines: null,
+                expands: true,
+                onChanged: (_) => compare(),
+                style: AppTextStyle().value14(color: Colors.white),
+                decoration:  InputDecoration(
+                  border: InputBorder.none,
+                    hintText: "Input B",
+                    hintStyle: AppTextStyle().value14(color: Colors.white54)
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _resultPanel() {
     if (oldLines.isEmpty && newLines.isEmpty) {
-      return const Center(
+      return  Center(
         child: Text(
           "Click Compare to see differences",
-          style: TextStyle(color: Colors.white54),
+          style: AppTextStyle().value14(color: Colors.greenAccent)
         ),
       );
     }
