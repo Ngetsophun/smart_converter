@@ -3,6 +3,7 @@ import 'package:smart_converter/convert_base64_to_image_page/convert_base64_to_i
 import 'package:smart_converter/convert_image_to_base64_page/convert_image_to_base64_page.dart';
 import 'package:smart_converter/format_to_json_page/format_json_page.dart';
 import 'package:smart_converter/home_page/widget/custom_side_bar_widget.dart';
+import '../ads_mob_page/ads_mob_page.dart';
 import '../color_converter_page/color_converter_page.dart';
 import '../diff_checker_page/diff_checker_page.dart';
 import '../jwt_decode_page/jwt_decode_page.dart';
@@ -69,6 +70,7 @@ class _HomePageState extends State<HomePage> {
       case ToolTab.sqlFormatter:
         return const SqlFormatterPage();
     }
+
   }
 
   @override
@@ -88,8 +90,10 @@ class _HomePageState extends State<HomePage> {
                 child: buildBody(),
               ),
             ),
+
           ],
-        )
+        ),
+      // bottomNavigationBar: const AdsMobPage(),
     );
   }
 }
